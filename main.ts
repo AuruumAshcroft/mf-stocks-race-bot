@@ -185,10 +185,13 @@ await runBars({
           const room = state.weightRoom(symbol);
           if (amount > room) amount = room;
           if (amount > cashLeft) amount = cashLeft;
-          track.topupPending = false;
           if (amount >= minNotional) {
             orders.push({ side: 'buy', symbol, notional_quote_units: amount, max_slippage_bps: MAX_SLIPPAGE_BPS });
             cashLeft -= amount;
+            // Only clear the pending top-up once it is actually placed; a
+            // top-up below min_notional stays pending and is retried on the
+            // next bar instead of leaving the position half-sized forever.
+            track.topupPending = false;
           }
         }
         continue;
